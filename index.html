@@ -1066,6 +1066,18 @@
       .share-dialog .dialog-footnote { display: block; margin-top: 4px; }
     }
 
+    /* ---------------- scrollbars: thin and night-toned, no white system bars ---------------- */
+    .wish-dialog, .wish-dialog textarea {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+    }
+    .wish-dialog::-webkit-scrollbar, .wish-dialog textarea::-webkit-scrollbar { width: 6px; height: 6px; }
+    .wish-dialog::-webkit-scrollbar-track, .wish-dialog textarea::-webkit-scrollbar-track { background: transparent; }
+    .wish-dialog::-webkit-scrollbar-thumb, .wish-dialog textarea::-webkit-scrollbar-thumb { border-radius: 999px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .wish-dialog::-webkit-scrollbar-thumb:hover, .wish-dialog textarea::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--accent) 72%, transparent); }
+    .wish-dialog::-webkit-scrollbar-button, .wish-dialog textarea::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    .wish-dialog::-webkit-scrollbar-corner, .wish-dialog textarea::-webkit-scrollbar-corner { background: transparent; }
+
   </style>
 </head>
 <body>
@@ -7271,7 +7283,7 @@
        browser never sends to the server. Everything read from it is length-limited and
        written with textContent only.
     -------------------------------------------------------------------- */
-    const PUBLIC_URL = 'https://momoitoou.github.io/christmas-wish/friend/';
+    const PUBLIC_URL = 'https://zziks-031025.github.io/Merry-Christmas/';
     const GREET_LIMIT = { to: 8, msg: 44, from: 8, letter: LETTER_MAX };
     const cutText = (s, n) => Array.from(String(s ?? '').replace(/\s+/g, ' ').trim()).slice(0, n).join('');
     // a letter keeps its line breaks so paragraphs survive the trip
