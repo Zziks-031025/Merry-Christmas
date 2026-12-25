@@ -6058,6 +6058,12 @@
       updateSoundUI();
     });
 
+    /** The tap that opens the present also starts the background music (browsers need a gesture for sound). */
+    function giftMusic() {
+      if (Music.isPlaying()) return;
+      Music.start().then(updateSoundUI).catch((err) => console.warn('Audio unavailable:', err));
+    }
+
     fullToggle.addEventListener('click', async () => {
       try {
         if (!document.fullscreenElement) await app.requestFullscreen?.();
@@ -6899,6 +6905,7 @@
         if (drag.moved < 7 && !wishDialog.open && canBurst(e.target)) {
           if (!state.introDone) {
             startUnfurl();
+            giftMusic();
           } else {
             const roll = rnd();
             const shape = roll < 0.2 ? 'star' : roll < 0.42 ? 'heart' : SHAPES[Math.floor(rnd() * SHAPES.length)];
@@ -6922,6 +6929,7 @@
       if (state.introDone || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       startUnfurl();
+      giftMusic();
     });
 
     /* --------------------------------------------------------------------
