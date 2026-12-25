@@ -1,0 +1,23 @@
+# Merry Christmas · 圣诞祝福
+
+两份可以直接双击打开的圣诞祝福页面（纯静态 HTML，无需服务器）：
+
+- `圣诞祝福.html` — 星光圣诞树，支持放烟花、写心愿、生成祝福链接
+- `圣诞星愿.html` — 星愿版：星光可聚成一颗心，写下心愿挂上星空
+- `music/` — 背景音乐音频与授权说明，详见 `music/音乐授权说明.md`
+
+## 背景音乐
+
+页面内置的是一首传统圣诞颂歌 **《We Wish You a Merry Christmas》**（词曲已进入公有领域）。
+
+使用的录音为 **美国空军中陆乐队（United States Air Force Band of Mid-America）**
+Starlifter & Roots in Blue 于 2020 年的演奏版本，美国政府作品，属公有领域，无需署名。
+来源：<https://commons.wikimedia.org/wiki/File:We_Wish_You_a_Merry_Christmas_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3>
+
+- 打开礼物或点击「声音」星点即可播放 / 暂停，带淡入淡出与循环；
+- `music/` 文件夹需与 HTML 保持同级目录，否则音乐无法加载；
+- 其余 3 个 CC BY / 公有领域备选版本及署名方式见 `music/音乐授权说明.md`。
+
+## 本地运行
+
+直接双击任一 HTML 文件在浏览器中打开即可。
