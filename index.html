@@ -981,6 +981,48 @@
     .lead { color: color-mix(in srgb, var(--cream) 90%, transparent); }
     .greet-from { display: block; margin-top: .5em; color: var(--accent-2); }
     .greet-from:empty { display: none; }
+
+    /* a letter that travelled with the blessing inside the link */
+    .letter-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+      letter-spacing: .2em;
+      color: var(--accent-2);
+      transition: color var(--fast) var(--ease), text-shadow var(--fast) var(--ease);
+    }
+    .letter-open[hidden] { display: none; }
+    .app.is-intro .letter-open { pointer-events: none; }
+    .letter-open svg { width: 13px; height: 13px; flex: none; fill: var(--accent-2); filter: drop-shadow(0 0 6px var(--accent)); transition: transform var(--slow) var(--ease); }
+    .letter-open:hover, .letter-open:focus-visible { color: #fff; text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 80%, transparent); }
+    .letter-open:hover svg, .letter-open:focus-visible svg { transform: rotate(90deg) scale(1.3); }
+    .letter-dialog { overflow-y: auto; padding: 72px 0 36px; }
+    .letter-dialog .dialog-close { position: fixed; }
+    .letter-sheet {
+      position: relative;
+      z-index: 1;
+      width: min(560px, calc(100% - 40px));
+      margin: auto;
+      padding: clamp(26px, 4.6vh, 46px) clamp(22px, 5vw, 46px);
+      text-align: left;
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+      background: linear-gradient(180deg, rgba(12, 24, 42, .84), rgba(5, 12, 24, .9));
+      box-shadow: 0 0 44px -12px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .03);
+    }
+    .letter-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed color-mix(in srgb, var(--accent) 26%, transparent);
+      pointer-events: none;
+    }
+    .letter-eyebrow { text-align: center; font-size: 12px; letter-spacing: .34em; text-indent: .34em; color: color-mix(in srgb, var(--cream) 52%, transparent); }
+    .letter-sheet h2 { margin: 10px 0 22px; text-align: center; font-size: clamp(20px, 3vh, 26px); font-weight: 500; letter-spacing: .26em; text-indent: .26em; line-height: 1.5; }
+    .letter-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: clamp(16px, 2.1vh, 19px); line-height: 2.05; letter-spacing: .06em; color: color-mix(in srgb, var(--cream) 92%, transparent); text-shadow: 0 1px 12px rgba(0, 3, 10, .8); }
+    .letter-sign { margin-top: 26px; text-align: right; font-size: 16px; letter-spacing: .12em; color: var(--accent-2); }
+    .letter-sign:empty { display: none; }
     /* the blessing stays wrapped until the present is opened; dropping the animation here lets it
        replay once the tree stands, so the words condense into view */
     .app.is-intro .lead { opacity: 0; animation: none; }
@@ -1007,6 +1049,9 @@
     .wish-dialog .share-field input::placeholder { font-size: 13px; letter-spacing: .14em; }
     .wish-dialog .share-field textarea { flex: 1; min-width: 0; box-sizing: border-box; padding: 11px 0; border: 0; outline: none; resize: none; overflow: hidden; background: transparent; font-family: inherit; font-size: 17px; line-height: 24px; letter-spacing: .06em; color: var(--cream); caret-color: var(--accent-2); }
     .wish-dialog .share-field textarea::placeholder { color: color-mix(in srgb, var(--cream) 34%, transparent); font-size: 13px; letter-spacing: .14em; }
+    .share-field--letter { align-items: flex-start; }
+    .share-field--letter > span { padding-top: 11px; }
+    .wish-dialog .share-field--letter textarea { max-height: 180px; overflow-y: auto; }
     .wish-dialog #shareLink { width: 100%; margin-top: 14px; border: 0; background: transparent; text-align: center; font-size: 11px; letter-spacing: 0; color: color-mix(in srgb, var(--cream) 66%, transparent); }
     .share-preview { margin-top: 8px; font-size: 13px; letter-spacing: .24em; color: var(--accent-2); }
     .share-preview[hidden], .wish-dialog #shareLink[hidden] { display: none; }
@@ -1065,7 +1110,7 @@
       <section class="copy" aria-labelledby="title">
         <h1 id="title"><span class="line" id="greetName">圣诞快乐</span><br><span class="line grad" id="greetWish">愿你平安喜乐</span></h1>
         <p class="script">May your days be merry &amp; bright.</p>
-        <p class="lead"><span id="greetMsg">愿你这个冬天有热汤、有好梦，<br>新的一年平安顺遂。</span><span class="greet-from" id="greetFrom"></span></p>
+        <p class="lead"><span id="greetMsg">愿你这个冬天有热汤、有好梦，<br>新的一年平安顺遂。</span><span class="greet-from" id="greetFrom"></span><button type="button" class="letter-open" id="letterOpen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star4"/></svg><span>有一封信，随祝福一起寄来 · 拆开看看</span></button></p>
 
         <nav class="actions tools orbit" aria-label="星轨控制台">
           <svg class="orbit-track" aria-hidden="true" focusable="false"><path id="trackPath"/></svg>
@@ -1154,10 +1199,10 @@
         <div class="wish-line" id="wishLine">
           <label class="sr-only" for="wishInput">你的圣诞心愿</label>
           <svg class="line-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#star4"/></svg>
-          <input id="wishInput" name="wish" type="text" maxlength="28" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="在这里写下你的心愿">
+          <input id="wishInput" name="wish" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="在这里写下你的心愿">
           <svg class="line-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#star4"/></svg>
           <span class="wish-dots" aria-hidden="true"><i></i></span>
-          <span class="wish-line-count" aria-hidden="true"><span id="wishCount">0</span> / 28</span>
+          <span class="wish-line-count" aria-hidden="true"><span id="wishCount">0</span><span id="wishLimit"> / 28</span></span>
         </div>
         <div class="wish-suggestions" role="group" aria-label="心愿灵感">
           <button type="button" data-wish="平安喜乐，万事胜意">平安喜乐</button>
@@ -1168,7 +1213,7 @@
           <span class="submit-star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#star4"/></svg></span>
           <span class="submit-label">挂上夜空</span>
         </button>
-        <p class="dialog-footnote">心愿只留在这台设备上</p>
+        <p class="dialog-footnote" id="wishFootnote">心愿只留在这台设备上</p>
       </form>
     </dialog>
     <dialog class="wish-dialog share-dialog" id="shareDialog" aria-labelledby="shareTitle">
@@ -1180,6 +1225,7 @@
         <h2 id="shareTitle">送一份星光祝福</h2>
         <label class="share-field"><span>送给</span><input id="shareTo" type="text" maxlength="8" autocomplete="off" placeholder="对方的称呼"></label>
         <label class="share-field"><span>祝福</span><textarea id="shareMsg" rows="1" maxlength="44" autocomplete="off" placeholder="想对 TA 说的话，可以不填"></textarea></label>
+        <label class="share-field share-field--letter"><span>信件</span><textarea id="shareLetter" rows="1" autocomplete="off" placeholder="想多说的话，可以写成一封信（可不填）"></textarea></label>
         <label class="share-field"><span>署名</span><input id="shareFrom" type="text" maxlength="8" autocomplete="off" placeholder="你的名字"></label>
         <div class="wish-suggestions" role="group" aria-label="祝福语参考">
           <button type="button" data-msg="愿你冬天不冷，所遇皆善，新的一年平安顺遂。">平安顺遂</button>
@@ -1192,8 +1238,20 @@
         </button>
         <input id="shareLink" type="text" readonly hidden aria-label="祝福链接">
         <a class="share-preview" id="sharePreview" target="_blank" rel="noopener" hidden>先看看效果</a>
-        <p class="dialog-footnote" id="shareNote">称呼和祝福写在链接里，拿到链接的人都能看到</p>
+        <p class="dialog-footnote" id="shareNote">称呼、祝福和信件写在链接里，拿到链接的人都能看到</p>
       </form>
+    </dialog>
+    <dialog class="wish-dialog letter-dialog" id="letterDialog" aria-labelledby="letterTitle">
+      <button type="button" class="dialog-close" id="letterClose" aria-label="收好信">
+        <span aria-hidden="true">收起</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+      <article class="letter-sheet">
+        <p class="letter-eyebrow">随这份祝福一起寄来</p>
+        <h2 id="letterTitle">写给你的一封信</h2>
+        <div class="letter-body" id="letterBody"></div>
+        <p class="letter-sign" id="letterSign"></p>
+      </article>
     </dialog>
   </main>
 
@@ -1217,6 +1275,9 @@
     const wishNote = $('#wishNote');
     const wishLine = $('#wishLine');
     const wishCount = $('#wishCount');
+    const wishLimit = $('#wishLimit');
+    const wishFootnote = $('#wishFootnote');
+    const wishSubmitLabel = $('#wishForm .submit-label');
     const soundToggle = $('#soundToggle');
     const heartToggle = document.createElement('button'); // no heart button in this edition
     const fullToggle = $('#fullToggle');
@@ -5072,7 +5133,8 @@
        it is typed, then flies out and is inscribed around the star orbit.
     -------------------------------------------------------------------- */
     const WISH_FONT = '"Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif';
-    const WISH_MAX = 28;
+    const WISH_MAX = 28; // what the star orbit can hold, one character per step of arc
+    const LETTER_MAX = 800; // a longer wish becomes a letter that rides in the blessing link
     const WISH_PAUSE = /[，,、。．；;！!？?\s·~～—]/;
     const wishSampleCache = new Map();
     const wishGlyphCache = new Map();
@@ -6198,11 +6260,20 @@
     const wishForm = $('#wishForm');
     let pressedOnVeil = false;
 
+    const WISH_FOOTNOTE = '心愿只留在这台设备上';
+    const WISH_FOOTNOTE_LETTER = '超过 28 字会写成一封信，随「祝福」一起寄给 TA';
+
     function updateWishCounter() {
-      const len = Math.min(WISH_MAX, Array.from(wishInput.value).length);
-      wishCount.textContent = String(len);
-      wishLine.style.setProperty('--len', String(len));
-      wishLine.classList.toggle('is-long', len >= 20);
+      const n = Array.from(wishInput.value).length;
+      const letter = n > WISH_MAX;
+      wishCount.textContent = String(Math.min(n, LETTER_MAX));
+      wishLimit.textContent = letter ? ' 字 · 写成一封信' : ' / 28';
+      wishLine.style.setProperty('--len', String(Math.min(WISH_MAX, n)));
+      wishLine.classList.toggle('is-long', n >= 20);
+      wishLine.classList.toggle('is-letter', letter);
+      wishSubmitLabel.textContent = letter ? '写成一封信' : '挂上夜空';
+      wishFootnote.textContent = n > LETTER_MAX ? `信最多写 ${LETTER_MAX} 字，超出的部分不会寄出`
+        : letter ? WISH_FOOTNOTE_LETTER : WISH_FOOTNOTE;
     }
 
     function writeStars() {
@@ -6251,7 +6322,7 @@
     }
 
     $('#wishOpen').addEventListener('click', openWish);
-    wishDialog.addEventListener('close', () => app.classList.remove('is-wishing'));
+    wishDialog.addEventListener('close', () => { if (!shareDialog.open && !letterDialog.open) app.classList.remove('is-wishing'); });
     $('#wishClose').addEventListener('click', () => wishDialog.close());
     wishDialog.addEventListener('pointerdown', (e) => { pressedOnVeil = e.target === wishDialog; });
     wishDialog.addEventListener('click', (e) => { if (e.target === wishDialog && pressedOnVeil) wishDialog.close(); });
@@ -6260,8 +6331,8 @@
     wishForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (typed.composing) return;
-      const text = Array.from(wishInput.value.replace(/\s+/g, ' ').trim()).slice(0, WISH_MAX).join('');
-      if (!text) {
+      const full = Array.from(wishInput.value.replace(/\s+/g, ' ').trim());
+      if (!full.length) {
         wishLine.classList.remove('is-empty');
         void wishLine.offsetWidth;
         wishLine.classList.add('is-empty');
@@ -6269,6 +6340,19 @@
         wishInput.focus();
         return;
       }
+      if (full.length > WISH_MAX) {
+        // Longer than the orbit can hold: the wish becomes a letter, sent along with the blessing.
+        const letter = full.slice(0, LETTER_MAX).join('');
+        resetTypedStars();
+        wishInput.value = '';
+        updateWishCounter();
+        wishDialog.close();
+        shareFields.letter.value = letter;
+        openShare();
+        Music.wish();
+        return;
+      }
+      const text = full.slice(0, WISH_MAX).join('');
       state.currentWish = text;
       wishNote.textContent = '心愿已点亮，挂上了夜空：' + text;
       wishNote.hidden = false;
@@ -7188,24 +7272,36 @@
        written with textContent only.
     -------------------------------------------------------------------- */
     const PUBLIC_URL = 'https://momoitoou.github.io/christmas-wish/friend/';
-    const GREET_LIMIT = { to: 8, msg: 44, from: 8 };
+    const GREET_LIMIT = { to: 8, msg: 44, from: 8, letter: LETTER_MAX };
     const cutText = (s, n) => Array.from(String(s ?? '').replace(/\s+/g, ' ').trim()).slice(0, n).join('');
+    // a letter keeps its line breaks so paragraphs survive the trip
+    const cutLetter = (s, n) => Array.from(String(s ?? '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim()).slice(0, n).join('');
 
     function packGreeting(g) {
-      const bytes = new TextEncoder().encode(JSON.stringify([g.to, g.msg, g.from]));
+      const bytes = new TextEncoder().encode(JSON.stringify([g.to, g.msg, g.from, g.letter || '']));
       return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
     function readGreeting() {
-      const match = /^#g=([\w-]{1,800})$/.exec(location.hash);
+      const match = /^#g=([\w-]{1,6000})$/.exec(location.hash);
       if (!match) return null;
       try {
         const raw = atob(match[1].replace(/-/g, '+').replace(/_/g, '/'));
-        const [to, msg, from] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
-        return { to: cutText(to, GREET_LIMIT.to), msg: cutText(msg, GREET_LIMIT.msg), from: cutText(from, GREET_LIMIT.from) };
+        const [to, msg, from, letter] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
+        return { to: cutText(to, GREET_LIMIT.to), msg: cutText(msg, GREET_LIMIT.msg), from: cutText(from, GREET_LIMIT.from), letter: cutLetter(letter, GREET_LIMIT.letter) };
       } catch (err) { return null; }
     }
 
     const greeting = readGreeting();
+    const letterDialog = $('#letterDialog');
+    let letterSeen = false;
+    const letterVeil = { pressed: false };
+    function openLetter() {
+      if (!greeting?.letter || letterDialog.open) return;
+      letterSeen = true;
+      closeStarPop();
+      app.classList.add('is-wishing');
+      letterDialog.showModal();
+    }
     if (greeting) {
       if (greeting.to) {
         $('#greetName').textContent = greeting.to + '，';
@@ -7215,7 +7311,18 @@
       }
       if (greeting.msg) $('#greetMsg').textContent = greeting.msg;
       if (greeting.from) $('#greetFrom').textContent = '—— ' + greeting.from;
+      if (greeting.letter) {
+        $('#letterBody').textContent = greeting.letter;
+        if (greeting.to) $('#letterTitle').textContent = `写给${greeting.to}的信`;
+        if (greeting.from) $('#letterSign').textContent = '—— ' + greeting.from;
+        $('#letterOpen').hidden = false;
+      }
     }
+    $('#letterOpen').addEventListener('click', openLetter);
+    letterDialog.addEventListener('close', () => app.classList.remove('is-wishing'));
+    $('#letterClose').addEventListener('click', () => letterDialog.close());
+    letterDialog.addEventListener('pointerdown', (e) => { letterVeil.pressed = e.target === letterDialog; });
+    letterDialog.addEventListener('click', (e) => { if (e.target === letterDialog && letterVeil.pressed) letterDialog.close(); });
     window.addEventListener('hashchange', () => { if (location.hash.startsWith('#g=')) location.reload(); });
 
     /** The tap that opens the present also winds the music box (browsers need a gesture for sound). */
@@ -7224,14 +7331,17 @@
       Music.start().then(updateSoundUI).catch((err) => console.warn('Audio unavailable:', err));
     }
 
-    /** Once the tree stands, stardust writes a blessing around its star. */
+    /** Once the tree stands, stardust writes a blessing around its star; a letter is handed over next. */
     function onGiftOpened() {
-      setTimeout(() => { if (!wish && !wishDialog.open) buildWish('万事胜意'); }, reduced ? 200 : 1400);
+      setTimeout(() => { if (!wish && !wishDialog.open && !letterDialog.open) buildWish('万事胜意'); }, reduced ? 200 : 1400);
+      if (greeting?.letter && !letterSeen) {
+        setTimeout(() => { if (!letterDialog.open && !wishDialog.open && !shareDialog.open) openLetter(); }, reduced ? 500 : 2300);
+      }
     }
 
     /* ---------------- sending a blessing on ---------------- */
     const shareDialog = $('#shareDialog');
-    const shareFields = { to: $('#shareTo'), msg: $('#shareMsg'), from: $('#shareFrom') };
+    const shareFields = { to: $('#shareTo'), msg: $('#shareMsg'), letter: $('#shareLetter'), from: $('#shareFrom') };
     const shareLinkBox = $('#shareLink');
     const sharePreview = $('#sharePreview');
     const shareNote = $('#shareNote');
@@ -7248,24 +7358,37 @@
       shareFields.msg.style.height = 'auto';
       shareFields.msg.style.height = shareFields.msg.scrollHeight + 'px';
     }
+    /** The letter grows with its text, then scrolls once it reaches its ceiling. */
+    function fitShareLetter() {
+      const t = shareFields.letter;
+      t.style.height = 'auto';
+      const h = Math.min(t.scrollHeight, 180);
+      t.style.height = h + 'px';
+      t.style.overflowY = t.scrollHeight > h ? 'auto' : 'hidden';
+    }
     shareFields.msg.addEventListener('input', fitShareMsg);
+    shareFields.letter.addEventListener('input', fitShareLetter);
     shareFields.msg.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.isComposing) return;
       e.preventDefault();
       $('#shareForm').requestSubmit();
     });
-    $('#shareOpen').addEventListener('click', () => {
+    function openShare() {
       startUnfurl();
       describeNode(null);
       closeStarPop();
-      // someone who received a blessing is offered a reply to whoever sent it
-      shareFields.to.value = greeting?.from || '';
-      shareFields.from.value = greeting?.to || '';
-      shareFields.msg.value = '';
       resetShareResult();
       app.classList.add('is-wishing');
       shareDialog.showModal();
       fitShareMsg();
+      fitShareLetter();
+    }
+    $('#shareOpen').addEventListener('click', () => {
+      // someone who received a blessing is offered a reply to whoever sent it
+      shareFields.to.value = greeting?.from || '';
+      shareFields.from.value = greeting?.to || '';
+      shareFields.msg.value = '';
+      openShare();
     });
     shareDialog.addEventListener('close', () => app.classList.remove('is-wishing'));
     $('#shareClose').addEventListener('click', () => shareDialog.close());
@@ -7276,7 +7399,8 @@
     $('#shareForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const g = {};
-      for (const key of Object.keys(shareFields)) g[key] = cutText(shareFields[key].value, GREET_LIMIT[key]);
+      for (const key of ['to', 'msg', 'from']) g[key] = cutText(shareFields[key].value, GREET_LIMIT[key]);
+      g.letter = cutLetter(shareFields.letter.value, GREET_LIMIT.letter);
       const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : PUBLIC_URL;
       const code = '#g=' + packGreeting(g);
       const url = base + code;
