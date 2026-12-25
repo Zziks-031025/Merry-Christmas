@@ -5890,10 +5890,47 @@
         o2.start(t); o2.stop(t + dur * 0.6);
       }
 
+      const RETRY_EVENTS = ['pointerdown', 'touchstart', 'click', 'keydown'];
+      let retryBound = false;
+      function onRetry() {
+        unbindRetry();
+        if (playing) return;
+        start().then((ok) => { if (ok) updateSoundUI(); });
+      }
+      function bindRetry() {
+        if (retryBound) return;
+        retryBound = true;
+        RETRY_EVENTS.forEach((ev) => window.addEventListener(ev, onRetry, true));
+      }
+      function unbindRetry() {
+        if (!retryBound) return;
+        retryBound = false;
+        RETRY_EVENTS.forEach((ev) => window.removeEventListener(ev, onRetry, true));
+      }
+
       async function start() {
         const a = getTrack();
         a.volume = 0;
-        try { await a.play(); } catch (err) { return false; }
+        let ok = false;
+        try { await a.play(); ok = true; } catch (err) {}
+        // WeChat's webview blocks plain play() — wake the track through its bridge.
+        if (!ok && window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === 'function') {
+          ok = await new Promise((resolve) => {
+            let settled = false;
+            const finish = (v) => { if (!settled) { settled = true; resolve(v); } };
+            try {
+              window.WeixinJSBridge.invoke('getNetworkType', {}, () => {
+                a.play().then(() => {
+                  if (settled) { playing = true; fadeTo(VOLUME, 1600); updateSoundUI(); }
+                  finish(true);
+                }, () => finish(false));
+              });
+            } catch (err) { finish(false); }
+            setTimeout(() => finish(false), 1500);
+          });
+        }
+        if (!ok) { bindRetry(); return false; }
+        unbindRetry();
         playing = true;
         fadeTo(VOLUME, 1600);
         if (ensure()) {
@@ -5910,6 +5947,7 @@
 
       function stop() {
         playing = false;
+        unbindRetry();
         const a = track;
         if (a) fadeTo(0, 400, () => { a.pause(); try { a.currentTime = 0; } catch (err) {} });
         if (!ac || !bus) return;
@@ -6550,6 +6588,7 @@
       app.classList.remove('is-heart-waiting');
       footHint.textContent = '礼物拆开啦……';
       Music.wish();
+      giftMusic();
       spawnMeteor(0.3);
     }
 
@@ -6947,7 +6986,6 @@
         if (drag.moved < 7 && !wishDialog.open && canBurst(e.target)) {
           if (!state.introDone) {
             startUnfurl();
-            giftMusic();
           } else {
             const roll = rnd();
             const shape = roll < 0.2 ? 'star' : roll < 0.42 ? 'ring' : SHAPES[Math.floor(rnd() * SHAPES.length)];
@@ -6971,7 +7009,6 @@
       if (state.introDone || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       startUnfurl();
-      giftMusic();
     });
 
     /* --------------------------------------------------------------------
