@@ -2,8 +2,13 @@
 
 两份可以直接双击打开的圣诞祝福页面（纯静态 HTML，无需服务器）：
 
-- `圣诞祝福.html` — 星光圣诞树，支持放烟花、写心愿、生成祝福链接
-- `圣诞星愿.html` — 星愿版：星光可聚成一颗心，写下心愿挂上星空
+- `index.html`（原「圣诞祝福」）— 星光圣诞树，支持放烟花、写心愿、生成祝福链接
+- `xingyuan.html`（原「圣诞星愿」）— 星愿版：星光可聚成一颗心，写下心愿挂上星空
+
+## 在线访问（GitHub Pages）
+
+- 主页面：<https://zziks-031025.github.io/Merry-Christmas/>
+- 星愿版：<https://zziks-031025.github.io/Merry-Christmas/xingyuan.html>
 - `music/` — 背景音乐音频与授权说明，详见 `music/音乐授权说明.md`
 
 ## 背景音乐
